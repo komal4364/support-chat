@@ -1,0 +1,7 @@
+# Keys go in the Netlify dashboard: values in this file don't reach server functions.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Build your own AI support chat</title>
+<style>
+@page { size: A4; margin: 16mm 16mm 18mm; }
+body { font: 10.5pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #222; margin: 0; }
+h1 { font-size: 22pt; margin: 0 0 2mm; line-height: 1.2; }
+h2 { font-size: 13pt; margin: 7mm 0 2mm; color: #b23a0b; break-after: avoid; }
+p { margin: 0 0 2.5mm; } ul, ol { margin: 0 0 2.5mm; padding-left: 6mm; } li { margin-bottom: 1mm; }
+pre { background: #f6f4f2; border-radius: 4px; padding: 3mm 4mm; font: 8.8pt/1.45 Menlo, monospace; white-space: pre-wrap; break-inside: avoid; }
+code { font: 9pt Menlo, monospace; background: #f6f4f2; padding: 0 3px; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 3mm; break-inside: avoid; }
+th, td { border: 1px solid #ddd; padding: 1.5mm 2.5mm; text-align: left; vertical-align: top; }
+th { background: #f6f4f2; }
+.lead { color: #555; font-size: 11.5pt; }
+</style></head><body>
+
+<h1>Build your own AI support chat</h1>
+<p class="lead">An AI answers customers first, and a person can take over the same chat. Built with Next.js, Supabase and Vercel.</p>
+
+<h2>What you get</h2>
+<ul>
+<li>A customer chat page with no sign-up, a "Talk to a person" button and a rating at the end.</li>
+<li>A team inbox at <code>/agent</code>, showing who is waiting, why, and a summary.</li>
+<li>An AI model of your choice: any server that speaks the OpenAI chat format, or Claude.</li>
+</ul>
+
+<h2>How it fits together</h2>
+<pre>Customer page          Team inbox (/agent)
+      |                       |
+      +-----------+-----------+
+                  v
+     Supabase: sign-in, database, live updates
+                  ^
+                  |
+     Next.js route /api/reply  ----->  AI model</pre>
+<p>The browser uses Supabase's <b>publishable</b> key, limited by database rules. Only the server uses the <b>secret</b> key and the model key.</p>
+
+<h2>Before you start</h2>
+<ul>
+<li>Node.js 20.9 or newer, and Git.</li>
+<li>Free accounts at supabase.com and vercel.com. Vercel's free Hobby plan is for non-commercial use.</li>
+<li>An AI model: its address, key and name, or a Claude API key with credit.</li>
+</ul>
+
+<h2>Step 1. Get the code</h2>
+<pre>git clone https://github.com/komal4364/support-chat.git
+cd support-chat
+npm install
+cp -n .env.example .env.local</pre>
+
+<h2>Step 2. Set up Supabase</h2>
+<ol>
+<li>Create a project.</li>
+<li>In the SQL Editor, paste the <b>contents</b> of <code>supabase/migrations/20261225000000_init.sql</code> and click Run. Expect "Success. No rows returned". Run it once.</li>
+<li>Under Authentication, turn on <b>Allow anonymous sign-ins</b> and save.</li>
+<li>Under Authentication &gt; Users, create your own user with an email and password, and tick Auto Confirm User.</li>
+<li>Make that user a team member in the SQL Editor:
+<pre>insert into public.agents (user_id, display_name)
+select id, 'Support' from auth.users where email = 'you@example.com';</pre></li>
+</ol>
+
+<h2>Step 3. Add your settings</h2>
+<p>Fill in <code>.env.local</code>. Never commit it or paste it into a chat.</p>
+<table>
+<tr><th>Setting</th><th>Where it comes from</th></tr>
+<tr><td><code>NEXT_PUBLIC_SUPABASE_URL</code></td><td>Supabase project settings</td></tr>
+<tr><td><code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code></td><td>Supabase API keys (<code>sb_publishable_</code>)</td></tr>
+<tr><td><code>SUPABASE_SECRET_KEY</code></td><td>Supabase API keys (<code>sb_secret_</code>). Server only</td></tr>
+<tr><td><code>LLM_BASE_URL</code></td><td>Model server address, without <code>/chat/completions</code></td></tr>
+<tr><td><code>LLM_API_KEY</code>, <code>LLM_MODEL</code></td><td>Key and model name for that server</td></tr>
+<tr><td><code>ANTHROPIC_API_KEY</code></td><td>Only for Claude. Leave <code>LLM_BASE_URL</code> empty</td></tr>
+</table>
+
+<h2>Step 4. Make it yours</h2>
+<p>Edit <code>lib/knowledge.ts</code>: your business name and the facts the assistant may state. The file ships with <b>sample policies</b>; replace all of them. Write one short fact per line, starting with <code>- </code>.</p>
+
+<h2>Step 5. Run and test</h2>
+<pre>npm run check:setup   # says what is still missing
+npm test              # checks the database access rules
+npm run dev</pre>
+<p>Open <code>http://localhost:3000</code> and send a message. In another tab open <code>/agent</code>, sign in, click the chat, choose <b>Take over</b> and reply. Try questions your facts cover and ones they don't.</p>
+
+<h2>Step 6. Deploy to Vercel</h2>
+<pre>npx vercel login
+npx vercel link</pre>
+<p>In the Vercel project, open Settings &gt; Environment Variables and add your settings (you can paste the whole <code>.env.local</code>). Then:</p>
+<pre>npx vercel deploy --prod</pre>
+<p>Test the live address the same way as in step 5. A change to a <code>NEXT_PUBLIC_</code> value needs a new deploy. Netlify also works: <code>netlify.toml</code> is included.</p>
+
+<h2>Lessons from building it</h2>
+<ul>
+<li><b>Small models make things up.</b> Ours told a customer it shipped to a country the facts never mentioned. The app now requires the model to cite a numbered fact. This reduces invented answers but does not stop them.</li>
+<li><b>Don't ask a small model to copy text into structured output.</b> Quotation marks broke the reply. Asking for a fact number fixed it.</li>
+<li><b>Check rate limits.</b> Our model server allowed 20 requests a minute, and Supabase limits anonymous sign-ins per hour, which heavy testing can hit.</li>
+<li><b>A valid key is not enough.</b> A Claude key with no credit is accepted but cannot answer.</li>
+<li><b>Always have a way out.</b> If the model fails, the customer goes to a person instead of waiting.</li>
+</ul>
+
+<h2>Before real customers</h2>
+<ul>
+<li>Replace the sample facts and test with real questions.</li>
+<li>Use a model server with <code>https</code>, so chats and keys are encrypted.</li>
+<li>Add CAPTCHA to anonymous sign-ins (the app must also pass the token).</li>
+<li>Set a spending limit with your model provider, and replace any key that has been shared.</li>
+<li>Arrange to be notified of waiting customers. Today someone has to keep the inbox open.</li>
+</ul>
+</body></html>
