@@ -61,7 +61,7 @@ async function checkModel() {
       if (base.startsWith("http://")) console.log("note  The model server uses plain http: chats and the key travel unencrypted.");
     } else {
       await new Anthropic({ maxRetries: 1, timeout: 15_000 }).messages.create({
-        model: "claude-opus-5-6",
+        model: process.env.CLAUDE_MODEL || "claude-opus-5-6",
         max_tokens: 16,
         output_config: { effort: "low" },
         messages: [{ role: "user", content: "Say ok" }],

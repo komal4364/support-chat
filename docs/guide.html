@@ -72,7 +72,16 @@ select id, 'Support' from auth.users where email = 'you@example.com';</pre></li>
 </table>
 
 <h2>Step 4. Make it yours</h2>
-<p>Edit <code>lib/knowledge.ts</code>: your business name and the facts the assistant may state. The file ships with <b>sample policies</b>; replace all of them. Write one short fact per line, starting with <code>- </code>.</p>
+<p>Set these in <code>.env.local</code> and in your host. All are optional, but <b>replace the sample facts</b> before anyone real uses it.</p>
+<table>
+<tr><th>Setting</th><th>What it changes</th></tr>
+<tr><td><code>SUPPORT_FACTS</code></td><td>What the assistant may state: one short fact per line, in quotes. Or edit <code>lib/knowledge.ts</code></td></tr>
+<tr><td><code>NEXT_PUBLIC_BUSINESS_NAME</code></td><td>Name in the header and in the assistant's instructions</td></tr>
+<tr><td><code>NEXT_PUBLIC_BRAND_COLOR</code></td><td>Button color</td></tr>
+<tr><td><code>NEXT_PUBLIC_STARTER_QUESTIONS</code></td><td>Suggested questions, separated by <code>|</code></td></tr>
+<tr><td><code>CLAUDE_MODEL</code></td><td>Which Claude model, when Claude is used</td></tr>
+<tr><td><code>MAX_AI_REPLIES</code>, <code>LLM_HISTORY_CHARS</code></td><td>Replies before handoff; history sent to your own model server</td></tr>
+</table>
 
 <h2>Step 5. Run and test</h2>
 <pre>npm run check:setup   # says what is still missing

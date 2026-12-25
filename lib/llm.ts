@@ -3,6 +3,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
+import { CLAUDE_MODEL, LLM_HISTORY_CHARS } from "./config";
 
 export const Reply = z.object({
   reply: z.string().describe("The message shown to the customer"),
@@ -14,11 +15,10 @@ export const Reply = z.object({
 export type Turn = { role: "user" | "assistant"; content: string };
 
 // Small self-hosted models have small context windows: keep the newest turns that fit.
-const HISTORY_CHARS = 6000;
 function recent(turns: Turn[]) {
   let used = 0;
   let start = turns.length;
-  while (start > 0 && (start === turns.length || used + turns[start - 1].content.length <= HISTORY_CHARS)) {
+  while (start > 0 && (start === turns.length || used + turns[start - 1].content.length <= LLM_HISTORY_CHARS)) {
     used += turns[--start].content.length;
   }
   return turns.slice(start);
@@ -29,9 +29,9 @@ function recent(turns: Turn[]) {
 const Grounded = z.object({
   kind: z.enum(["answer", "ask", "handoff"]),
   fact_number: z.number(),
+  reply: z.string(), // before the notes: this model tends to stall after an empty string
   handoff_reason: z.string(),
   summary: z.string(),
-  reply: z.string(),
 });
 
 const RULES = `
@@ -112,7 +112,7 @@ async function openAiCompatible(system: string, turns: Turn[]) {
 async function claude(system: string, turns: Turn[]) {
   const anthropic = new Anthropic({ timeout: 22_000, maxRetries: 1 });
   const response = await anthropic.beta.messages.parse({
-    model: "claude-opus-5-6",
+    model: CLAUDE_MODEL,
     max_tokens: 16000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",

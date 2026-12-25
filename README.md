@@ -6,7 +6,7 @@ New here? Follow the [step-by-step guide (PDF)](docs/build-your-own-support-chat
 
 - `/` customer chat
 - `/agent` team inbox
-- `lib/knowledge.ts` what the assistant may state as fact (**replace the sample policies**)
+- `lib/knowledge.ts` sample facts the assistant may state (**replace them**, or set `SUPPORT_FACTS`)
 - `supabase/migrations/` tables and access rules
 
 ## Setup
@@ -62,11 +62,19 @@ Changing a `NEXT_PUBLIC_` value needs a redeploy.
 
 After deploying, open the site, send a message, and answer it from `/agent`.
 
+## Settings
+
+Required values are in `.env.example`, followed by optional ones: business name, brand color,
+starter questions, facts, Claude model, reply cap and history size. Set them in `.env.local`, or
+in your host's dashboard, then restart or redeploy. Never put a secret in a `NEXT_PUBLIC_` value.
+
+The limit of 10 customer messages a minute is in the database migration.
+
 ## Before real customers
 - Add CAPTCHA to anonymous sign-ins (Supabase supports Turnstile and hCaptcha; the app
   must also pass the token). Messages are limited per visitor, but a script can create many visitors.
 - Set a spend limit in the Claude Console.
-- Replace the sample facts in `lib/knowledge.ts`.
+- Replace the sample facts (`SUPPORT_FACTS` or `lib/knowledge.ts`).
 
 ## Checks
 ```sh

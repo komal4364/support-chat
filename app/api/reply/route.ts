@@ -1,11 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { BUSINESS_NAME, KNOWLEDGE } from "@/lib/knowledge";
+import { BUSINESS_NAME, MAX_AI_REPLIES } from "@/lib/config";
+import { KNOWLEDGE } from "@/lib/knowledge";
 import { generateReply, Reply, type Turn } from "@/lib/llm";
 
 export const maxDuration = 60;
 
-const MAX_AI_REPLIES = 30;
 const Body = z.object({ conversationId: z.uuid() });
 const SYSTEM = `You are the first-line support assistant for ${BUSINESS_NAME}. You are an AI and say so if asked.
 
@@ -63,7 +63,10 @@ export async function POST(request: Request) {
   }));
   while (turns[0]?.role === "assistant") turns.shift();
 
-  const aiReplies = history.data.filter((m) => m.sender === "ai").length;
+  // Counted over the whole conversation, not just the history sent to the model.
+  const counted = await db.from("messages").select("id", { count: "exact", head: true })
+    .eq("conversation_id", conversationId).eq("sender", "ai");
+  const aiReplies = counted.count ?? 0;
   const out = aiReplies >= MAX_AI_REPLIES ? { ...fallback, handoff_reason: "Long conversation" } : await generate(turns);
 
   const posted = await db.rpc("post_ai_reply", {

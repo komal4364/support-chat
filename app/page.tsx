@@ -1,13 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BUSINESS_NAME } from "@/lib/knowledge";
+import { BUSINESS_NAME, STARTER_QUESTIONS } from "@/lib/config";
 import { supabase } from "@/lib/supabase";
 import { useThread } from "@/lib/useThread";
 import { Composer, Thread } from "@/lib/Thread";
 
 const db = () => supabase("customer");
-const starters = ["Where is my refund?", "I need to cancel an order", "I can't sign in"];
 type Pending = { id: string; body: string; failed: boolean };
 
 export default function CustomerChat() {
@@ -137,7 +136,7 @@ export default function CustomerChat() {
           <div className="welcome">
             <h2>Hi there 👋</h2>
             <p>Tell us what's going on. Our AI assistant answers right away and brings in a teammate when needed.</p>
-            {starters.map((s) => <button key={s} onClick={() => send(s)}>{s}</button>)}
+            {STARTER_QUESTIONS.map((s) => <button key={s} onClick={() => send(s)}>{s}</button>)}
           </div>
         )}
         {unsent.map((m) => (
