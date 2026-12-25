@@ -12,6 +12,8 @@ AI answers first; a person can take over the same chat at any time.
 
 New here? Follow the [step-by-step guide (PDF)](docs/build-your-own-support-chat.pdf).
 
+Building it with an AI coding assistant? Use the [prompt sequence](docs/PROMPTS.md).
+
 - `/` customer chat
 - `/agent` team inbox
 - `lib/knowledge.ts` sample facts the assistant may state (**replace them**, or set `SUPPORT_FACTS`)
