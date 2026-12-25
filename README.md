@@ -17,6 +17,27 @@ New here? Follow the [step-by-step guide (PDF)](docs/build-your-own-support-chat
 - `lib/knowledge.ts` sample facts the assistant may state (**replace them**, or set `SUPPORT_FACTS`)
 - `supabase/migrations/` tables and access rules
 
+## Architecture
+
+![System architecture and stack](docs/architecture.svg)
+
+| Layer | Stack |
+|---|---|
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, plain CSS |
+| Server | One Next.js route, `/api/reply`, with zod validation |
+| Data, sign-in, live updates | Supabase: Postgres with row level security, Auth, Realtime |
+| AI model | Any OpenAI-compatible server (tested with Qwen2.5-7B-Instruct-AWQ), or Claude |
+| Hosting | Vercel (Netlify config included) |
+| Tests | Node test runner with PGlite (in-memory Postgres) |
+
+## Call flow
+
+![Call flow from first message to rating](docs/call-flow.svg)
+
+A chat moves from `ai` to `waiting` to `human` to `closed`. A teammate can also take over while
+it is still `ai`. A late AI reply is dropped if a person has stepped in or the customer has
+sent something newer.
+
 ## Setup
 
 ### 1. Supabase

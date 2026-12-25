@@ -24,16 +24,13 @@ th { background: #f6f4f2; }
 <li>An AI model of your choice: any server that speaks the OpenAI chat format, or Claude.</li>
 </ul>
 
-<h2>How it fits together</h2>
-<pre>Customer page          Team inbox (/agent)
-      |                       |
-      +-----------+-----------+
-                  v
-     Supabase: sign-in, database, live updates
-                  ^
-                  |
-     Next.js route /api/reply  ----->  AI model</pre>
-<p>The browser uses Supabase's <b>publishable</b> key, limited by database rules. Only the server uses the <b>secret</b> key and the model key.</p>
+<h2>Architecture and stack</h2>
+<img src="architecture.svg" alt="System architecture" style="width:100%; break-inside:avoid">
+<p>The browser uses Supabase's <b>publishable</b> key, limited by database rules. Only the server uses the <b>secret</b> key and the model key. Styling is plain CSS; tests use Node's test runner with PGlite.</p>
+
+<h2 style="break-before:page">Call flow</h2>
+<img src="call-flow.svg" alt="Call flow" style="width:100%; break-inside:avoid">
+<p>A chat moves from <code>ai</code> to <code>waiting</code> to <code>human</code> to <code>closed</code>. A teammate can also take over while it is still <code>ai</code>. A late AI reply is dropped if a person has stepped in or the customer has sent something newer.</p>
 
 <h2>Before you start</h2>
 <ul>
