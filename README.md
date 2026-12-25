@@ -1,5 +1,13 @@
 # Support chat
 
+## Live demo
+
+- Customer chat: https://support-chat-one.vercel.app
+- Team inbox (team members only): https://support-chat-one.vercel.app/agent
+
+This is a demo: the policies it quotes are made-up samples. Please don't enter personal or
+real order details.
+
 AI answers first; a person can take over the same chat at any time.
 
 New here? Follow the [step-by-step guide (PDF)](docs/build-your-own-support-chat.pdf).
